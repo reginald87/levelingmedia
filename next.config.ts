@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
     "@prisma/client",
     "@prisma/adapter-libsql",
     "@libsql/client",
+    "@aws-sdk/client-s3",
     "bcryptjs",
   ],
   experimental: {

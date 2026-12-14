@@ -168,7 +168,7 @@ export async function logout() {
 export async function saveSettings(formData: FormData) {
   await requireAdmin();
   const logoUpload = await saveUploadedFile(formData.get("logoFile"), "branding");
-  const introUpload = await saveUploadedFile(formData.get("introVideoFile"), "video");
+  const introUpload = await saveUploadedFile(formData.get("introVideoFile"), "videos");
 
   const data = {
     siteName: text(formData, "siteName"),

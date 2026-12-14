@@ -234,9 +234,9 @@ which keeps the SQLite schema and uses Prisma's libSQL driver adapter.
    `scripts/generate-prisma.mjs` selects the SQLite schema for `libsql://`
    URLs, and `src/lib/create-prisma.ts` attaches the libSQL adapter.
 
-> File uploads still write to the serverless filesystem and will not persist on
-> Vercel. Point uploads/logo URLs at object storage (S3, Cloudinary, etc.) for
-> production media.
+> **Media uploads** go to S3-compatible object storage when `S3_BUCKET` and
+> credentials are set (see "Uploads" below); otherwise they fall back to
+> `public/uploads`, which does not persist on Vercel.
 
 ---
 
@@ -282,11 +282,41 @@ legacy/                    The original static HTML/CSS/JS site (reference only)
 
 ---
 
+## Uploads — S3-compatible storage
+
+CMS media uploads (logo, intro video, project posters/heroes/galleries, news
+covers, video files/thumbnails, founder portraits) use S3-compatible object
+storage when configured, and fall back to `public/uploads` otherwise. This works
+with AWS S3, Cloudflare R2, Backblaze B2, DigitalOcean Spaces and MinIO.
+
+Set these environment variables (e.g. in Vercel) to enable remote storage:
+
+```env
+S3_BUCKET="leveling-media"
+S3_REGION="auto"                    # R2: "auto"; AWS: e.g. "us-east-1"
+S3_ACCESS_KEY_ID="..."
+S3_SECRET_ACCESS_KEY="..."
+S3_ENDPOINT="https://<accountid>.r2.cloudflarestorage.com"  # omit for AWS S3
+S3_PUBLIC_BASE_URL="https://cdn.example.com"                # public URL prefix
+S3_FORCE_PATH_STYLE="false"         # "true" for MinIO / path-style buckets
+```
+
+`S3_PUBLIC_BASE_URL` is the prefix used to build the URL stored on each record,
+so it must be publicly readable (an R2 public bucket/domain, a Spaces CDN
+endpoint, or a public S3 bucket). Uploaded objects are cached immutably for one
+year.
+
+> On Vercel, Server Action request bodies are capped (~4.5 MB), so very large
+> videos cannot be uploaded through the CMS. Use the record's **Video URL** /
+> **Image URL** fields to paste links to assets already in object storage.
+
+---
+
 ## Design notes
 
 - `legacy/` contains the original static build for reference; it is not served.
 - Logo files live in `public/assets/` and can be swapped via **Site settings →
   Logo URL** (use a path like `/assets/...` or an absolute URL).
-- For user-uploaded media in production, point `logoUrl` at object storage
-  (S3/Cloudinary/etc.). Uploads to the local filesystem are not persisted on
-  most serverless hosts.
+- For user-uploaded media in production, configure S3-compatible storage (see
+  **Uploads** above). Local-filesystem uploads are not persisted on most
+  serverless hosts.
