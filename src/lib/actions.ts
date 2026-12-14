@@ -161,6 +161,33 @@ export async function logout() {
   redirect("/admin/login");
 }
 
+export async function changePassword(formData: FormData) {
+  const session = await requireAdmin();
+  const currentPassword = String(formData.get("currentPassword") ?? "");
+  const newPassword = String(formData.get("newPassword") ?? "");
+  const confirmPassword = String(formData.get("confirmPassword") ?? "");
+
+  if (!currentPassword || !newPassword || !confirmPassword) {
+    redirect("/admin/account?error=missing");
+  }
+  if (newPassword.length < 8) redirect("/admin/account?error=short");
+  if (newPassword !== confirmPassword) redirect("/admin/account?error=match");
+  if (newPassword === currentPassword) redirect("/admin/account?error=same");
+
+  const user = await prisma.user.findUnique({ where: { id: session.id } });
+  if (!user || !(await bcrypt.compare(currentPassword, user.passwordHash))) {
+    redirect("/admin/account?error=current");
+  }
+
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { passwordHash: await bcrypt.hash(newPassword, 12) },
+  });
+
+  revalidatePath("/admin/account");
+  redirect("/admin/account?saved=1");
+}
+
 /* -------------------------------------------------------------------------- */
 /* Settings                                                                    */
 /* -------------------------------------------------------------------------- */

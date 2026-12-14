@@ -17,6 +17,7 @@ const NAV_ITEMS = [
   { href: "/admin/navigation", label: "Navigation" },
   { href: "/admin/contact", label: "Contact details" },
   { href: "/admin/settings", label: "Site settings" },
+  { href: "/admin/account", label: "Account" },
 ];
 
 export default async function DashboardLayout({
