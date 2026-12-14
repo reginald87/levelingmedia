@@ -58,6 +58,11 @@
   background-size: 180px 180px;
 }
 
+/* Keep the header pinned while scrolling */
+.site-header {
+  position: fixed;
+}
+
 /* ------------------------------ Navigation -------------------------------- */
 .nav a.nav-active {
   color: #f3f0e9;
