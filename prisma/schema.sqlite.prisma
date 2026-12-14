@@ -1,0 +1,180 @@
+// ---------------------------------------------------------------------------
+// LEVELING MEDIA — DEVELOPMENT schema (SQLite)
+//
+// Mirrors prisma/schema.prisma (MySQL) without MySQL native types.
+//   prisma generate --schema prisma/schema.sqlite.prisma
+//   prisma db push    --schema prisma/schema.sqlite.prisma
+// ---------------------------------------------------------------------------
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         String   @default("ADMIN")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model SiteSettings {
+  id                 String   @id @default("singleton")
+  siteName           String
+  siteNameAccent     String
+  tagline            String
+  metaTitle          String
+  metaDescription    String
+  themeColor         String   @default("#070707")
+  logoUrl            String
+  logoAlt            String
+  introTagline       String
+  introVideoUrl      String   @default("")
+  introAutoDismissMs Int      @default(4800)
+  footerTagline      String
+  footerRights       String
+  backToTopLabel     String
+  notificationEmail  String   @default("")
+  updatedAt          DateTime @updatedAt
+}
+
+model Section {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  kicker    String   @default("")
+  eyebrow   String   @default("")
+  heading   String   @default("")
+  body      String   @default("")
+  note      String   @default("")
+  extra     String   @default("")
+  ctaLabel  String   @default("")
+  ctaHref   String   @default("")
+  order     Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
+
+model NavLink {
+  id    String  @id @default(cuid())
+  label String
+  href  String
+  isCta Boolean @default(false)
+  order Int     @default(0)
+}
+
+model Project {
+  id            String  @id @default(cuid())
+  slug          String  @unique
+  code          String  @default("")
+  title         String
+  type          String  @default("")
+  detail        String  @default("")
+  status        String  @default("")
+  tagline       String  @default("")
+  logline       String  @default("")
+  synopsis      String  @default("")
+  releaseWindow String  @default("")
+  director      String  @default("")
+  writer        String  @default("")
+  producers     String  @default("")
+  gallery       String  @default("")
+  heroImageUrl  String  @default("")
+  posterImageUrl String @default("")
+  artLetter     String  @default("")
+  theme         String  @default("gold")
+  accent        String  @default("")
+  castList      String  @default("")
+  keyCrew       String  @default("")
+  featured      Boolean @default(false)
+  published     Boolean @default(true)
+  order         Int     @default(0)
+  articles      Article[]
+  videos        Video[]
+}
+
+model Article {
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  title         String
+  excerpt       String   @default("")
+  body          String   @default("")
+  category      String   @default("STUDIO NEWS")
+  coverImageUrl String   @default("")
+  projectId     String?
+  project       Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  featured      Boolean  @default(false)
+  published     Boolean  @default(true)
+  publishedAt   DateTime @default(now())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([projectId])
+}
+
+model Video {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  title        String
+  kind         String   @default("TRAILER")
+  description  String   @default("")
+  videoUrl     String   @default("")
+  embedUrl     String   @default("")
+  thumbnailUrl String   @default("")
+  duration     String   @default("")
+  projectId    String?
+  project      Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  featured     Boolean  @default(false)
+  published    Boolean  @default(true)
+  order        Int      @default(0)
+  releasedAt   DateTime @default(now())
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([projectId])
+}
+
+model Principle {
+  id     String @id @default(cuid())
+  number String @default("")
+  title  String
+  body   String @default("")
+  order  Int    @default(0)
+}
+
+model Founder {
+  id         String  @id @default(cuid())
+  slug       String? @unique
+  indexLabel String  @default("")
+  name       String
+  role       String @default("")
+  monogram   String @default("")
+  bio        String @default("")
+  imageUrl   String @default("")
+  order      Int    @default(0)
+}
+
+model ContactDetail {
+  id    String @id @default(cuid())
+  label String
+  value String
+  href  String @default("")
+  order Int    @default(0)
+}
+
+model ContactSubmission {
+  id          String   @id @default(cuid())
+  name        String
+  email       String
+  enquiryType String   @default("GENERAL")
+  subject     String   @default("")
+  message     String
+  status      String   @default("NEW")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}

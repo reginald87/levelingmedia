@@ -1,0 +1,90 @@
+/* LEVELING MEDIA — CMS-driven additions (kept separate from the original design) */
+
+.contact-details {
+  list-style: none;
+  margin: 26px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border-top: 1px solid #29261f;
+  padding-top: 22px;
+}
+
+.contact-details li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 16px;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #8f887b;
+}
+
+.contact-details li > span {
+  min-width: 96px;
+  color: #c5a061;
+}
+
+.contact-details li > a,
+.contact-details li > strong {
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: #e8e2d7;
+}
+
+.contact-details li > a:hover {
+  color: #d7b56f;
+}
+
+/* Fallback shown when the database has not been seeded yet */
+.setup-notice {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 40px 22px;
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 30%, rgba(157, 104, 25, 0.18), transparent 60%), #080808;
+}
+
+.setup-notice h1 {
+  font: 800 clamp(28px, 6vw, 46px) Manrope, sans-serif;
+  letter-spacing: 0.16em;
+  margin: 0;
+}
+
+.setup-notice p {
+  max-width: 520px;
+  color: #aaa69e;
+  font-size: 14px;
+  line-height: 1.8;
+  margin: 0;
+}
+
+.setup-notice code {
+  color: #d7b56f;
+  background: #14120d;
+  border: 1px solid #2c271d;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+.setup-notice a {
+  margin-top: 10px;
+  border: 1px solid rgba(201, 161, 92, 0.55);
+  padding: 12px 20px;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #e5d3ad;
+}
+
+.setup-notice a:hover {
+  background: rgba(201, 161, 92, 0.12);
+}

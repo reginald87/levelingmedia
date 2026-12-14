@@ -1,0 +1,35 @@
+{
+  "name": "leveling-media",
+  "version": "3.0.0",
+  "private": true,
+  "description": "LEVELING MEDIA — official studio website and content management system",
+  "scripts": {
+    "dev": "node scripts/generate-prisma.mjs && next dev",
+    "build": "node scripts/generate-prisma.mjs && next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "db:generate:dev": "prisma generate --schema prisma/schema.sqlite.prisma",
+    "db:generate:prod": "prisma generate --schema prisma/schema.prisma",
+    "db:push:dev": "prisma db push --schema prisma/schema.sqlite.prisma",
+    "db:push:prod": "prisma db push --schema prisma/schema.prisma",
+    "db:seed": "tsx prisma/seed.ts",
+    "db:reset": "npm run db:generate:dev && prisma db push --schema prisma/schema.sqlite.prisma --force-reset && npm run db:seed",
+    "db:setup": "npm run db:generate:dev && npm run db:push:dev && npm run db:seed"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.3",
+    "bcryptjs": "3.0.3",
+    "jose": "6.3.1",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "prisma": "6.19.3",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  }
+}

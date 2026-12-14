@@ -1,0 +1,183 @@
+// ---------------------------------------------------------------------------
+// LEVELING MEDIA — PRODUCTION schema (MySQL)
+//
+// Canonical schema used for production builds:
+//   prisma generate --schema prisma/schema.prisma
+//   prisma db push    --schema prisma/schema.prisma
+//
+// The SQLite development schema (prisma/schema.sqlite.prisma) mirrors these
+// models without MySQL native types. Keep the two files in sync.
+// ---------------------------------------------------------------------------
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique @db.VarChar(191)
+  name         String   @db.VarChar(191)
+  passwordHash String   @db.VarChar(255)
+  role         String   @default("ADMIN") @db.VarChar(32)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model SiteSettings {
+  id                 String   @id @default("singleton") @db.VarChar(32)
+  siteName           String   @db.VarChar(191)
+  siteNameAccent     String   @db.VarChar(191)
+  tagline            String   @db.VarChar(255)
+  metaTitle          String   @db.VarChar(255)
+  metaDescription    String   @db.Text
+  themeColor         String   @default("#070707") @db.VarChar(32)
+  logoUrl            String   @db.VarChar(500)
+  logoAlt            String   @db.VarChar(255)
+  introTagline       String   @db.VarChar(255)
+  introVideoUrl      String   @default("") @db.VarChar(500)
+  introAutoDismissMs Int      @default(13000)
+  footerTagline      String   @db.VarChar(255)
+  footerRights       String   @db.VarChar(255)
+  backToTopLabel     String   @db.VarChar(64)
+  notificationEmail  String   @default("") @db.VarChar(191)
+  updatedAt          DateTime @updatedAt
+}
+
+model Section {
+  id        String   @id @default(cuid())
+  key       String   @unique @db.VarChar(64)
+  kicker    String   @default("") @db.VarChar(191)
+  eyebrow   String   @default("") @db.VarChar(191)
+  heading   String   @default("") @db.Text
+  body      String   @default("") @db.LongText
+  note      String   @default("") @db.Text
+  extra     String   @default("") @db.Text
+  ctaLabel  String   @default("") @db.VarChar(191)
+  ctaHref   String   @default("") @db.VarChar(500)
+  order     Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
+
+model NavLink {
+  id    String  @id @default(cuid())
+  label String  @db.VarChar(191)
+  href  String  @db.VarChar(500)
+  isCta Boolean @default(false)
+  order Int     @default(0)
+}
+
+model Project {
+  id            String  @id @default(cuid())
+  slug          String  @unique @db.VarChar(191)
+  code          String  @default("") @db.VarChar(64)
+  title         String  @db.VarChar(191)
+  type          String  @default("") @db.VarChar(191)
+  detail        String  @default("") @db.Text
+  status        String  @default("") @db.VarChar(191)
+  tagline       String  @default("") @db.VarChar(255)
+  logline       String  @default("") @db.Text
+  synopsis      String  @default("") @db.LongText
+  releaseWindow String  @default("") @db.VarChar(191)
+  director      String  @default("") @db.VarChar(191)
+  writer        String  @default("") @db.VarChar(191)
+  producers     String  @default("") @db.VarChar(255)
+  gallery       String  @default("") @db.LongText
+  heroImageUrl  String  @default("") @db.VarChar(500)
+  posterImageUrl String @default("") @db.VarChar(500)
+  artLetter     String  @default("") @db.VarChar(8)
+  theme         String  @default("gold") @db.VarChar(32)
+  accent        String  @default("") @db.VarChar(32)
+  castList      String  @default("") @db.Text
+  keyCrew       String  @default("") @db.Text
+  featured      Boolean @default(false)
+  published     Boolean @default(true)
+  order         Int     @default(0)
+  articles      Article[]
+  videos        Video[]
+}
+
+model Article {
+  id            String   @id @default(cuid())
+  slug          String   @unique @db.VarChar(191)
+  title         String   @db.VarChar(191)
+  excerpt       String   @default("") @db.Text
+  body          String   @default("") @db.LongText
+  category      String   @default("STUDIO NEWS") @db.VarChar(64)
+  coverImageUrl String   @default("") @db.VarChar(500)
+  projectId     String?  @db.VarChar(191)
+  project       Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  featured      Boolean  @default(false)
+  published     Boolean  @default(true)
+  publishedAt   DateTime @default(now())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([projectId])
+}
+
+model Video {
+  id           String   @id @default(cuid())
+  slug         String   @unique @db.VarChar(191)
+  title        String   @db.VarChar(191)
+  kind         String   @default("TRAILER") @db.VarChar(64)
+  description  String   @default("") @db.Text
+  videoUrl     String   @default("") @db.VarChar(500)
+  embedUrl     String   @default("") @db.VarChar(500)
+  thumbnailUrl String   @default("") @db.VarChar(500)
+  duration     String   @default("") @db.VarChar(32)
+  projectId    String?  @db.VarChar(191)
+  project      Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  featured     Boolean  @default(false)
+  published    Boolean  @default(true)
+  order        Int      @default(0)
+  releasedAt   DateTime @default(now())
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([projectId])
+}
+
+model Principle {
+  id     String @id @default(cuid())
+  number String @default("") @db.VarChar(16)
+  title  String @db.VarChar(191)
+  body   String @default("") @db.Text
+  order  Int    @default(0)
+}
+
+model Founder {
+  id         String @id @default(cuid())
+  slug       String? @unique @db.VarChar(191)
+  indexLabel String @default("") @db.VarChar(64)
+  name       String @db.VarChar(191)
+  role       String @default("") @db.VarChar(64)
+  monogram   String @default("") @db.VarChar(8)
+  bio        String @default("") @db.Text
+  imageUrl   String @default("") @db.VarChar(500)
+  order      Int    @default(0)
+}
+
+model ContactDetail {
+  id    String @id @default(cuid())
+  label String @db.VarChar(191)
+  value String @db.VarChar(191)
+  href  String @default("") @db.VarChar(500)
+  order Int    @default(0)
+}
+
+model ContactSubmission {
+  id          String   @id @default(cuid())
+  name        String   @db.VarChar(191)
+  email       String   @db.VarChar(191)
+  enquiryType String   @default("GENERAL") @db.VarChar(64)
+  subject     String   @default("") @db.VarChar(255)
+  message     String   @db.LongText
+  status      String   @default("NEW") @db.VarChar(32)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}

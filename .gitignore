@@ -1,0 +1,25 @@
+node_modules/
+.next/
+out/
+build/
+dist/
+
+# local databases
+prisma/*.db
+prisma/*.db-journal
+*.sqlite
+*.sqlite3
+
+# env
+.env
+.env.local
+.env.*.local
+
+# misc
+.DS_Store
+*.log
+*.tsbuildinfo
+next-env.d.ts
+
+# uploaded media
+public/uploads/
