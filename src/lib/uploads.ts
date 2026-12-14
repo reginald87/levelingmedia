@@ -1,7 +1,7 @@
 import { randomUUID } from "crypto";
 import { mkdir, writeFile } from "fs/promises";
 import path from "path";
-import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { put } from "@vercel/blob";
 
 const SAFE_NAME = /[^a-zA-Z0-9._-]+/g;
 const ALLOWED_FOLDERS = new Set(["branding", "projects", "news", "videos", "founders"]);
@@ -23,62 +23,6 @@ const CONTENT_TYPES: Record<string, string> = {
   ".mov": "video/quicktime",
   ".m4v": "video/x-m4v",
 };
-
-type StorageConfig = {
-  bucket: string;
-  region: string;
-  accessKeyId: string;
-  secretAccessKey: string;
-  endpoint?: string;
-  forcePathStyle: boolean;
-};
-
-let cachedClient: S3Client | null = null;
-let cachedClientKey = "";
-
-function storageConfig(): StorageConfig | null {
-  const bucket = process.env.S3_BUCKET;
-  const accessKeyId = process.env.S3_ACCESS_KEY_ID;
-  const secretAccessKey = process.env.S3_SECRET_ACCESS_KEY;
-  if (!bucket || !accessKeyId || !secretAccessKey) return null;
-
-  const endpoint = process.env.S3_ENDPOINT || undefined;
-  return {
-    bucket,
-    region: process.env.S3_REGION || "auto",
-    accessKeyId,
-    secretAccessKey,
-    endpoint,
-    forcePathStyle:
-      process.env.S3_FORCE_PATH_STYLE === "true" || Boolean(endpoint),
-  };
-}
-
-function getClient(config: StorageConfig): S3Client {
-  const key = `${config.region}|${config.endpoint ?? ""}|${config.accessKeyId}|${config.forcePathStyle}`;
-  if (!cachedClient || cachedClientKey !== key) {
-    cachedClient = new S3Client({
-      region: config.region,
-      endpoint: config.endpoint,
-      forcePathStyle: config.forcePathStyle,
-      credentials: {
-        accessKeyId: config.accessKeyId,
-        secretAccessKey: config.secretAccessKey,
-      },
-    });
-    cachedClientKey = key;
-  }
-  return cachedClient;
-}
-
-function publicUrl(config: StorageConfig, key: string): string {
-  const base = process.env.S3_PUBLIC_BASE_URL;
-  if (base) return `${base.replace(/\/+$/, "")}/${key}`;
-  if (config.endpoint) {
-    return `${config.endpoint.replace(/\/+$/, "")}/${config.bucket}/${key}`;
-  }
-  return `https://${config.bucket}.s3.${config.region}.amazonaws.com/${key}`;
-}
 
 function extFromName(name: string) {
   const ext = path.extname(name).toLowerCase();
@@ -134,21 +78,20 @@ export async function saveUploadedFile(
 
   const name = `${Date.now()}-${randomUUID().slice(0, 8)}-${baseName(value.name)}${ext}`;
 
-  const config = storageConfig();
-  if (config) {
-    const key = `${folder}/${name}`;
-    await getClient(config).send(
-      new PutObjectCommand({
-        Bucket: config.bucket,
-        Key: key,
-        Body: bytes,
-        ContentType: contentTypeFor(ext, value.type),
-        CacheControl: "public, max-age=31536000, immutable",
-      }),
-    );
-    return publicUrl(config, key);
+  // Vercel Blob (production). BLOB_READ_WRITE_TOKEN is injected by Vercel.
+  const token = process.env.BLOB_READ_WRITE_TOKEN;
+  if (token) {
+    const blob = await put(`${folder}/${name}`, bytes, {
+      access: "public",
+      token,
+      contentType: contentTypeFor(ext, value.type),
+      addRandomSuffix: false,
+      cacheControlMaxAge: 31536000,
+    });
+    return blob.url;
   }
 
+  // Local filesystem fallback (development only).
   const dir = path.join(process.cwd(), "public", "uploads", folder);
   await mkdir(dir, { recursive: true });
   await writeFile(path.join(dir, name), bytes);

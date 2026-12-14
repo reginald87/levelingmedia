@@ -234,8 +234,8 @@ which keeps the SQLite schema and uses Prisma's libSQL driver adapter.
    `scripts/generate-prisma.mjs` selects the SQLite schema for `libsql://`
    URLs, and `src/lib/create-prisma.ts` attaches the libSQL adapter.
 
-> **Media uploads** go to S3-compatible object storage when `S3_BUCKET` and
-> credentials are set (see "Uploads" below); otherwise they fall back to
+> **Media uploads** go to Vercel Blob when a Blob store is connected
+> (`BLOB_READ_WRITE_TOKEN`, see "Uploads" below); otherwise they fall back to
 > `public/uploads`, which does not persist on Vercel.
 
 ---
@@ -282,33 +282,32 @@ legacy/                    The original static HTML/CSS/JS site (reference only)
 
 ---
 
-## Uploads — S3-compatible storage
+## Uploads — Vercel Blob
 
 CMS media uploads (logo, intro video, project posters/heroes/galleries, news
-covers, video files/thumbnails, founder portraits) use S3-compatible object
-storage when configured, and fall back to `public/uploads` otherwise. This works
-with AWS S3, Cloudflare R2, Backblaze B2, DigitalOcean Spaces and MinIO.
+covers, video files/thumbnails, founder portraits) are stored in **Vercel Blob**
+when the project has a Blob store connected. Without a store, they fall back to
+`public/uploads` (development only).
 
-Set these environment variables (e.g. in Vercel) to enable remote storage:
+To enable it on Vercel:
 
-```env
-S3_BUCKET="leveling-media"
-S3_REGION="auto"                    # R2: "auto"; AWS: e.g. "us-east-1"
-S3_ACCESS_KEY_ID="..."
-S3_SECRET_ACCESS_KEY="..."
-S3_ENDPOINT="https://<accountid>.r2.cloudflarestorage.com"  # omit for AWS S3
-S3_PUBLIC_BASE_URL="https://cdn.example.com"                # public URL prefix
-S3_FORCE_PATH_STYLE="false"         # "true" for MinIO / path-style buckets
-```
+1. In the project dashboard, open **Storage → Create → Blob** and connect the
+   store to the project. Vercel injects `BLOB_READ_WRITE_TOKEN` automatically.
+2. For local uploads against the same store, run `vercel env pull` (or paste the
+   token into `.env`):
 
-`S3_PUBLIC_BASE_URL` is the prefix used to build the URL stored on each record,
-so it must be publicly readable (an R2 public bucket/domain, a Spaces CDN
-endpoint, or a public S3 bucket). Uploaded objects are cached immutably for one
-year.
+   ```env
+   BLOB_READ_WRITE_TOKEN="vercel_blob_rw_..."
+   ```
+
+Uploaded blobs are public URLs (`https://<store>.public.blob.vercel-storage.com/...`)
+and are cached immutably for one year. Pathnames are grouped by section
+(`projects/…`, `news/…`, `videos/…`, `founders/…`, `branding/…`).
 
 > On Vercel, Server Action request bodies are capped (~4.5 MB), so very large
 > videos cannot be uploaded through the CMS. Use the record's **Video URL** /
-> **Image URL** fields to paste links to assets already in object storage.
+> **Image URL** fields to paste links to assets already hosted (Vercel Blob or
+> elsewhere).
 
 ---
 
@@ -317,6 +316,6 @@ year.
 - `legacy/` contains the original static build for reference; it is not served.
 - Logo files live in `public/assets/` and can be swapped via **Site settings →
   Logo URL** (use a path like `/assets/...` or an absolute URL).
-- For user-uploaded media in production, configure S3-compatible storage (see
+- For user-uploaded media in production, connect a Vercel Blob store (see
   **Uploads** above). Local-filesystem uploads are not persisted on most
   serverless hosts.
