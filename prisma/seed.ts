@@ -1,7 +1,13 @@
-import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { createPrismaClient } from "../src/lib/create-prisma";
 
-const prisma = new PrismaClient();
+try {
+  process.loadEnvFile();
+} catch {
+  /* .env is optional: env vars may be provided by the platform */
+}
+
+const prisma = createPrismaClient();
 
 const SECTION_DEFAULTS = [
   /* ------------------------------- HOME ---------------------------------- */

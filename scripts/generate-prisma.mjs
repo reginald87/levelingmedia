@@ -29,12 +29,12 @@ function loadEnv() {
 
 loadEnv();
 
-const url = process.env.DATABASE_URL ?? "";
+const url = process.env.DATABASE_URL ?? process.env.TURSO_DATABASE_URL ?? "";
 const isMysql = /^mysqls?:\/\//.test(url);
 const schema = isMysql ? "prisma/schema.prisma" : "prisma/schema.sqlite.prisma";
 
 console.log(
-  `\u2022 Using ${isMysql ? "MySQL" : "SQLite"} schema: ${schema}`,
+  `\u2022 Using ${isMysql ? "MySQL" : "SQLite/libSQL"} schema: ${schema}`,
 );
 
 execSync(`prisma generate --schema ${schema}`, { stdio: "inherit" });

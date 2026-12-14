@@ -35,7 +35,7 @@ motion layer lives in `src/app/site-pages.css`.
 | Concern    | Technology                                                        |
 | ---------- | ----------------------------------------------------------------- |
 | Framework  | Next.js 16 (App Router, Server Actions), React 19, TypeScript     |
-| Database   | MySQL 8 in production · SQLite in development                     |
+| Database   | Turso/libSQL (hosted SQLite) or MySQL 8 in production · SQLite in development |
 | ORM        | Prisma 6                                                          |
 | CMS auth   | Email + password (bcrypt), signed HttpOnly JWT session (`jose`)   |
 | Styling    | Original custom CSS (public site) + dedicated admin stylesheet    |
@@ -197,6 +197,46 @@ correct one based on `DATABASE_URL`.
 
 > This project uses `prisma db push` (no migration history). For a team
 > workflow you can adopt `prisma migrate` against the MySQL schema instead.
+
+---
+
+## Production — Turso / libSQL (Vercel)
+
+Vercel's serverless filesystem is read-only and ephemeral, so a local SQLite
+file cannot be used there. Instead, use **Turso** (hosted SQLite / libSQL),
+which keeps the SQLite schema and uses Prisma's libSQL driver adapter.
+
+1. Create a database and token with the Turso CLI:
+
+   ```bash
+   turso db create leveling-media
+   turso db show leveling-media --url        # -> libsql://... (TURSO_DATABASE_URL)
+   turso db tokens create leveling-media     # -> token (TURSO_AUTH_TOKEN)
+   ```
+
+2. Apply the schema and seed from your machine (add both values to `.env`):
+
+   ```bash
+   npm run db:push:turso    # applies prisma/schema.sqlite.prisma to Turso
+   npm run db:seed          # creates the admin user + starter content
+   ```
+
+3. On Vercel, import the GitHub repo and set these Environment Variables:
+
+   ```env
+   DATABASE_URL="libsql://your-db-name.turso.io"
+   TURSO_AUTH_TOKEN="ey..."
+   AUTH_SECRET="<long random string>"
+   ADMIN_EMAIL="you@levelingmedia.com"
+   ADMIN_PASSWORD="<strong password>"
+   ```
+
+   `scripts/generate-prisma.mjs` selects the SQLite schema for `libsql://`
+   URLs, and `src/lib/create-prisma.ts` attaches the libSQL adapter.
+
+> File uploads still write to the serverless filesystem and will not persist on
+> Vercel. Point uploads/logo URLs at object storage (S3, Cloudinary, etc.) for
+> production media.
 
 ---
 
