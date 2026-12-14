@@ -26,6 +26,24 @@ export function SiteHeader({ settings, navLinks }: SiteHeaderProps) {
     setOpen(false);
   }, [pathname]);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [open]);
+
   const close = () => setOpen(false);
 
   const isActive = (href: string) => {
@@ -35,7 +53,7 @@ export function SiteHeader({ settings, navLinks }: SiteHeaderProps) {
   };
 
   return (
-    <header className="site-header">
+    <header className={`site-header${open ? " nav-open" : ""}`}>
       <Link
         className="brand"
         href="/"
@@ -48,16 +66,24 @@ export function SiteHeader({ settings, navLinks }: SiteHeaderProps) {
         </span>
       </Link>
       <button
-        className="menu-toggle"
+        className={`menu-toggle${open ? " is-open" : ""}`}
         id="menuToggle"
         type="button"
         aria-label={open ? "Close navigation" : "Open navigation"}
         aria-expanded={open}
+        aria-controls="nav"
         onClick={() => setOpen((value) => !value)}
       >
         <i />
         <i />
       </button>
+      <button
+        type="button"
+        className={`nav-backdrop${open ? " open" : ""}`}
+        aria-label="Close navigation"
+        tabIndex={open ? 0 : -1}
+        onClick={close}
+      />
       <nav className={`nav${open ? " open" : ""}`} id="nav">
         {navLinks.map((link) => {
           const active = isActive(link.href);
