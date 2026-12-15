@@ -30,11 +30,19 @@ export default async function DashboardLayout({
   return (
     <div className="cms-shell">
       <aside className="cms-sidebar">
-        <Link className="cms-brand" href="/admin">
-          <span>
-            LEVELING <b>MEDIA</b>
+        <Link className="cms-brand cms-brand-sidebar" href="/admin">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            className="cms-brand-mark master-logo"
+            src="/assets/leveling-media-master-logo-transparent.png"
+            alt=""
+          />
+          <span className="cms-brand-text">
+            <span>
+              LEVELING <b>MEDIA</b>
+            </span>
+            <small>CONTENT SYSTEM</small>
           </span>
-          <small>CONTENT SYSTEM</small>
         </Link>
 
         <AdminNav items={NAV_ITEMS} />
@@ -57,7 +65,15 @@ export default async function DashboardLayout({
 
       <div className="cms-main">
         <header className="cms-topbar">
-          <span>LEVELING MEDIA CMS</span>
+          <span className="cms-topbar-brand">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              className="cms-topbar-logo master-logo"
+              src="/assets/leveling-media-master-logo-transparent.png"
+              alt=""
+            />
+            <span>LEVELING MEDIA CMS</span>
+          </span>
           <Link href="/" target="_blank">
             View live site {"\u2197"}
           </Link>

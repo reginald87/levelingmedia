@@ -19,6 +19,12 @@ export default async function LoginPage({
     <div className="cms-login">
       <div className="cms-login-card">
         <div className="cms-brand cms-brand-center">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            className="cms-login-logo master-logo"
+            src="/assets/leveling-media-master-logo-transparent.png"
+            alt=""
+          />
           <span>
             LEVELING <b>MEDIA</b>
           </span>

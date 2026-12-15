@@ -70,6 +70,53 @@
   margin-bottom: 8px;
 }
 
+.cms-login-logo {
+  width: 84px;
+  height: auto;
+  display: block;
+  margin: 0 auto 14px;
+  object-fit: contain;
+  background: transparent;
+}
+
+.cms-brand-sidebar {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+
+.cms-brand-mark {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+  flex: 0 0 auto;
+  display: block;
+  background: transparent;
+}
+
+.cms-brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.cms-topbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.cms-topbar-logo {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  display: block;
+  flex: 0 0 auto;
+  background: transparent;
+}
+
 .cms-nav {
   display: flex;
   flex-direction: column;
