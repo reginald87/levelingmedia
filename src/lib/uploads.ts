@@ -92,6 +92,9 @@ export async function saveUploadedFile(
   }
 
   // Local filesystem fallback (development only).
+  if (process.env.VERCEL) {
+    throw new Error("File uploads need Vercel Blob storage. Connect Blob in Vercel project settings (BLOB_READ_WRITE_TOKEN), or paste an image/video URL instead.");
+  }
   const dir = path.join(process.cwd(), "public", "uploads", folder);
   await mkdir(dir, { recursive: true });
   await writeFile(path.join(dir, name), bytes);

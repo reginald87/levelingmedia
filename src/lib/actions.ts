@@ -4,7 +4,8 @@ import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { createSession, destroySession, requireSession } from "@/lib/auth";
+import { createSession, destroySession, getSession, requireSession } from "@/lib/auth";
+import { logAudit } from "@/lib/audit";
 import { SECTION_KEYS, type SectionKey } from "@/lib/section-config";
 import { saveUploadedFile, saveUploadedFiles } from "@/lib/uploads";
 import {
@@ -97,8 +98,27 @@ function optionalDate(fd: FormData, name: string): Date | undefined {
 
 async function requireAdmin() {
   const session = await requireSession().catch(() => null);
-  if (!session || session.role !== "ADMIN") redirect("/admin/login");
+  if (!session || (session.role !== "ADMIN" && session.role !== "EDITOR")) redirect("/admin/login");
   return session;
+}
+
+async function requireOwnerAdmin() {
+  const session = await requireAdmin();
+  if (session.role !== "ADMIN") redirect("/admin?error=forbidden");
+  return session;
+}
+
+async function audit(session: { id: string; name: string; email: string } | null, action: string, entity: string, summary: string, entityId?: string | null, meta?: unknown) {
+  await logAudit(prisma as any, {
+    actorId: session?.id,
+    actorName: session?.name,
+    actorEmail: session?.email,
+    action,
+    entity,
+    entityId,
+    summary,
+    meta,
+  });
 }
 
 function safeUrl(value: string): string {
@@ -152,11 +172,14 @@ export async function login(formData: FormData) {
     name: user.name,
     role: user.role,
   });
+  await audit({ id: user.id, name: user.name, email: user.email }, "login", "user", `Signed in`, user.id);
 
   redirect("/admin");
 }
 
 export async function logout() {
+  const session = await getSession();
+  if (session) await audit(session, "logout", "user", "Signed out", session.id);
   await destroySession();
   redirect("/admin/login");
 }
@@ -183,6 +206,7 @@ export async function changePassword(formData: FormData) {
     where: { id: user.id },
     data: { passwordHash: await bcrypt.hash(newPassword, 12) },
   });
+  await audit(session, "update", "user", "Changed own password", user.id);
 
   revalidatePath("/admin/account");
   redirect("/admin/account?saved=1");
@@ -193,7 +217,7 @@ export async function changePassword(formData: FormData) {
 /* -------------------------------------------------------------------------- */
 
 export async function saveSettings(formData: FormData) {
-  await requireAdmin();
+  const session = await requireAdmin();
   let logoUpload: string | null = null;
   let introUpload: string | null = null;
   try {
@@ -231,9 +255,67 @@ export async function saveSettings(formData: FormData) {
     update: data,
   });
 
+  await audit(session, "update", "settings", "Updated site settings");
   revalidatePath("/");
   revalidatePath("/admin/settings");
   redirect("/admin/settings?saved=1");
+}
+
+/* -------------------------------------------------------------------------- */
+/* Users                                                                       */
+/* -------------------------------------------------------------------------- */
+
+export async function createUser(formData: FormData) {
+  const session = await requireOwnerAdmin();
+  const name = text(formData, "name");
+  const email = text(formData, "email").toLowerCase();
+  const role = text(formData, "role") === "EDITOR" ? "EDITOR" : "ADMIN";
+  const password = String(formData.get("password") ?? "");
+  if (!name || !email || password.length < 8) redirect("/admin/users?error=" + encodeURIComponent("Name, email and password (8+ chars) are required."));
+  const exists = await prisma.user.findUnique({ where: { email } });
+  if (exists) redirect("/admin/users?error=" + encodeURIComponent("A user with that email already exists."));
+  const user = await prisma.user.create({ data: { name, email, role, passwordHash: await bcrypt.hash(password, 12) } });
+  await audit(session, "create", "user", `Created user ${email}`, user.id, { role });
+  revalidatePath("/admin/users");
+  redirect("/admin/users?saved=1");
+}
+
+export async function updateUser(formData: FormData) {
+  const session = await requireOwnerAdmin();
+  const id = text(formData, "id");
+  const name = text(formData, "name");
+  const email = text(formData, "email").toLowerCase();
+  const role = text(formData, "role") === "EDITOR" ? "EDITOR" : "ADMIN";
+  const password = String(formData.get("password") ?? "");
+  if (!id || !name || !email) redirect("/admin/users?error=" + encodeURIComponent("Name and email are required."));
+  const existing = await prisma.user.findUnique({ where: { id } });
+  if (!existing) redirect("/admin/users?error=" + encodeURIComponent("User not found."));
+  if (existing.id === session.id && role !== "ADMIN") redirect("/admin/users?error=" + encodeURIComponent("You cannot demote your own admin account."));
+  const conflict = await prisma.user.findUnique({ where: { email } });
+  if (conflict && conflict.id !== id) redirect("/admin/users?error=" + encodeURIComponent("Another user already uses that email."));
+  const data: any = { name, email, role };
+  if (password) {
+    if (password.length < 8) redirect("/admin/users?error=" + encodeURIComponent("New password must be at least 8 characters."));
+    data.passwordHash = await bcrypt.hash(password, 12);
+  }
+  await prisma.user.update({ where: { id }, data });
+  await audit(session, "update", "user", `Updated user ${email}`, id, { role, passwordChanged: Boolean(password) });
+  revalidatePath("/admin/users");
+  redirect("/admin/users?saved=1");
+}
+
+export async function deleteUser(formData: FormData) {
+  const session = await requireOwnerAdmin();
+  const id = text(formData, "id");
+  if (!id) redirect("/admin/users");
+  if (id === session.id) redirect("/admin/users?error=" + encodeURIComponent("You cannot delete your own account."));
+  const count = await prisma.user.count();
+  if (count <= 1) redirect("/admin/users?error=" + encodeURIComponent("At least one user account is required."));
+  const target = await prisma.user.findUnique({ where: { id } });
+  await prisma.user.delete({ where: { id } }).catch(() => undefined);
+  await audit(session, "delete", "user", `Deleted user ${target?.email || id}`, id);
+  revalidatePath("/admin/users");
+  redirect("/admin/users?saved=1");
 }
 
 /* -------------------------------------------------------------------------- */
@@ -241,7 +323,7 @@ export async function saveSettings(formData: FormData) {
 /* -------------------------------------------------------------------------- */
 
 export async function saveSection(formData: FormData) {
-  await requireAdmin();
+  const session = await requireAdmin();
   const key = text(formData, "key");
   if (!SECTION_KEYS.includes(key as SectionKey)) redirect("/admin/sections");
 
@@ -261,6 +343,7 @@ export async function saveSection(formData: FormData) {
     create: { key, ...data },
     update: data,
   });
+  await audit(session, "update", "section", `Saved section ${key}`, key);
 
   revalidatePath("/");
   revalidatePath("/admin/sections");
@@ -272,7 +355,7 @@ export async function saveSection(formData: FormData) {
 /* -------------------------------------------------------------------------- */
 
 export async function saveNavigation(formData: FormData) {
-  await requireAdmin();
+  const session = await requireAdmin();
   const count = int(formData, "count");
 
   for (let i = 0; i < count; i++) {
@@ -303,6 +386,8 @@ export async function saveNavigation(formData: FormData) {
     }
   }
 
+  await audit(session, "update", "navigation", "Updated navigation links");
+  await audit(session, "update", "navigation", "Updated navigation links");
   revalidatePath("/");
   revalidatePath("/admin/navigation");
   redirect("/admin/navigation?saved=1");
@@ -313,7 +398,7 @@ export async function saveNavigation(formData: FormData) {
 /* -------------------------------------------------------------------------- */
 
 export async function saveProjects(formData: FormData) {
-  await requireAdmin();
+  const session = await requireAdmin();
   const count = int(formData, "count");
 
   for (let i = 0; i < count; i++) {
@@ -391,6 +476,7 @@ export async function saveProjects(formData: FormData) {
     }
   }
 
+  await audit(session, "update", "project", "Updated productions");
   revalidatePath("/");
   revalidatePath("/productions");
   revalidatePath("/admin/projects");
@@ -402,7 +488,7 @@ export async function saveProjects(formData: FormData) {
 /* -------------------------------------------------------------------------- */
 
 export async function saveArticles(formData: FormData) {
-  await requireAdmin();
+  const session = await requireAdmin();
   const count = int(formData, "count");
 
   for (let i = 0; i < count; i++) {
@@ -464,7 +550,7 @@ export async function saveArticles(formData: FormData) {
 /* -------------------------------------------------------------------------- */
 
 export async function saveVideos(formData: FormData) {
-  await requireAdmin();
+  const session = await requireAdmin();
   const count = int(formData, "count");
 
   for (let i = 0; i < count; i++) {
@@ -527,7 +613,7 @@ export async function saveVideos(formData: FormData) {
 /* -------------------------------------------------------------------------- */
 
 export async function savePrinciples(formData: FormData) {
-  await requireAdmin();
+  const session = await requireAdmin();
   const count = int(formData, "count");
 
   for (let i = 0; i < count; i++) {
@@ -556,6 +642,7 @@ export async function savePrinciples(formData: FormData) {
     }
   }
 
+  await audit(session, "update", "principle", "Updated principles");
   revalidatePath("/");
   revalidatePath("/admin/principles");
   redirect("/admin/principles?saved=1");
@@ -566,7 +653,7 @@ export async function savePrinciples(formData: FormData) {
 /* -------------------------------------------------------------------------- */
 
 export async function saveFounders(formData: FormData) {
-  await requireAdmin();
+  const session = await requireAdmin();
   const count = int(formData, "count");
 
   for (let i = 0; i < count; i++) {
@@ -606,6 +693,7 @@ export async function saveFounders(formData: FormData) {
     }
   }
 
+  await audit(session, "update", "founder", "Updated founders");
   revalidatePath("/");
   revalidatePath("/leadership");
   revalidatePath("/admin/founders");
@@ -617,7 +705,7 @@ export async function saveFounders(formData: FormData) {
 /* -------------------------------------------------------------------------- */
 
 export async function saveContactDetails(formData: FormData) {
-  await requireAdmin();
+  const session = await requireAdmin();
   const count = int(formData, "count");
 
   for (let i = 0; i < count; i++) {
@@ -650,6 +738,7 @@ export async function saveContactDetails(formData: FormData) {
     }
   }
 
+  await audit(session, "update", "contactDetail", "Updated contact details");
   revalidatePath("/");
   revalidatePath("/admin/contact");
   redirect("/admin/contact?saved=1");
@@ -750,9 +839,10 @@ export async function submitContact(
     return { status: "error", message: "Please share a little more detail." };
   }
 
-  await prisma.contactSubmission.create({
+  const created = await prisma.contactSubmission.create({
     data: { name, email, enquiryType, subject, message },
   });
+  await logAudit(prisma as any, { action: "create", entity: "contactSubmission", entityId: created.id, summary: `New enquiry: ${subject || enquiryTypeLabel(enquiryType)}`, meta: { email, enquiryType } });
 
   await notifyEnquiry({ name, email, enquiryType, subject, message });
 
@@ -770,7 +860,7 @@ export async function submitContact(
 /* -------------------------------------------------------------------------- */
 
 export async function setSubmissionStatus(formData: FormData) {
-  await requireAdmin();
+  const session = await requireAdmin();
   const id = text(formData, "id");
   const status = text(formData, "status") || "NEW";
   if (!id) redirect("/admin/inbox");
@@ -778,18 +868,26 @@ export async function setSubmissionStatus(formData: FormData) {
   await prisma.contactSubmission
     .update({ where: { id }, data: { status } })
     .catch(() => undefined);
+  await audit(session, "update", "contactSubmission", `Set enquiry status to ${status}`, id, { status });
 
   revalidatePath("/admin/inbox");
   redirect("/admin/inbox");
 }
 
 export async function deleteSubmission(formData: FormData) {
-  await requireAdmin();
+  const session = await requireAdmin();
   const id = text(formData, "id");
   if (!id) redirect("/admin/inbox");
 
   await prisma.contactSubmission.delete({ where: { id } }).catch(() => undefined);
-
+  await audit(session, "delete", "contactSubmission", "Deleted enquiry", id);
   revalidatePath("/admin/inbox");
   redirect("/admin/inbox");
 }
+
+
+
+
+
+
+
