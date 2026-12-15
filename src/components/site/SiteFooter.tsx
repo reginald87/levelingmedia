@@ -1,5 +1,6 @@
 import type { SiteSettings } from "@prisma/client";
 import Link from "next/link";
+import { resolveBrandLogo } from "@/lib/brand";
 import { BackToTop, ReplayIntro } from "./Motion";
 
 const LINKS = [
@@ -16,6 +17,7 @@ const LINKS = [
 export function SiteFooter({ settings }: { settings: SiteSettings }) {
   const year = new Date().getFullYear();
   const rights = settings.footerRights.replace(/\{year\}/g, String(year));
+  const logoUrl = resolveBrandLogo(settings.logoUrl);
 
   return (
     <footer className="footer footer-pro">
@@ -23,7 +25,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
         <div className="footer-brand-block">
           <Link className="footer-brand" href="/">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="master-logo" src={settings.logoUrl} alt="" />
+            <img className="master-logo" src={logoUrl} alt="" />
             <span>
               {settings.siteName} <b>{settings.siteNameAccent}</b>
             </span>

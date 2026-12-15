@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { resolveBrandLogo } from "@/lib/brand";
 
 type IntroProps = {
   name: string;
@@ -29,6 +30,7 @@ export function Intro({
   const dismissed = useRef(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const fallbackRef = useRef<number | null>(null);
+  const resolvedLogoUrl = resolveBrandLogo(logoUrl);
 
   const hide = useCallback(() => {
     if (dismissed.current) return;
@@ -154,9 +156,9 @@ export function Intro({
       <div className="intro-grain" />
       <div className="intro-center">
         <div className="intro-loader" aria-hidden={!ready ? "false" : "true"}>
-          {logoUrl ? (
+          {resolvedLogoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img className="intro-loader-logo master-logo" src={logoUrl} alt={logoAlt || name} />
+            <img className="intro-loader-logo master-logo" src={resolvedLogoUrl} alt={logoAlt || name} />
           ) : (
             <span className="intro-loader-mark">{name.charAt(0)}{accent.charAt(0)}</span>
           )}
@@ -166,9 +168,9 @@ export function Intro({
         {(!videoUrl || videoFailed) ? (
           <div className="intro-fallback-copy">
             <div className="intro-light" />
-            {logoUrl ? (
+            {resolvedLogoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img className="intro-mark master-logo" src={logoUrl} alt={logoAlt || name} />
+              <img className="intro-mark master-logo" src={resolvedLogoUrl} alt={logoAlt || name} />
             ) : null}
             <div className="intro-name">
               {name} <span>{accent}</span>

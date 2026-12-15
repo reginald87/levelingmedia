@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { NavLink, SiteSettings } from "@prisma/client";
+import { resolveBrandLogo } from "@/lib/brand";
 
 type SiteHeaderProps = {
   settings: SiteSettings;
@@ -52,6 +53,8 @@ export function SiteHeader({ settings, navLinks }: SiteHeaderProps) {
     return pathname === href || pathname.startsWith(`${href}/`);
   };
 
+  const logoUrl = resolveBrandLogo(settings.logoUrl);
+
   return (
     <header className={`site-header${open ? " nav-open" : ""}`}>
       <Link
@@ -60,7 +63,7 @@ export function SiteHeader({ settings, navLinks }: SiteHeaderProps) {
         aria-label={`${settings.siteName} ${settings.siteNameAccent} home`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="master-logo" src={settings.logoUrl} alt="" />
+        <img className="master-logo" src={logoUrl} alt="" />
         <span>
           {settings.siteName} <b>{settings.siteNameAccent}</b>
         </span>

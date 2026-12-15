@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Article, Project, Section } from "@prisma/client";
 import type { SiteContent } from "@/lib/content";
+import { resolveBrandLogo } from "@/lib/brand";
 import { HeroCarousel } from "./HeroCarousel";
 
 /* -------------------------------------------------------------------------- */
@@ -143,18 +144,19 @@ export function PageHero({
   logoAlt?: string;
 }) {
   if (!section) return null;
+  const resolvedLogoUrl = resolveBrandLogo(logoUrl);
 
   return (
     <section className="page-hero">
       <div className="page-hero-bg" data-parallax="0.18" />
       <div className="page-hero-grid" />
       <div className="page-hero-glow" />
-      {logoUrl ? (
+      {resolvedLogoUrl ? (
         <div className="page-hero-emblem" aria-hidden="true">
           <div className="emblem-orbit orbit-one" />
           <div className="emblem-orbit orbit-two" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="master-logo" src={logoUrl} alt={logoAlt ?? ""} />
+          <img className="master-logo" src={resolvedLogoUrl} alt={logoAlt ?? ""} />
         </div>
       ) : null}
       <div className="page-hero-inner">
