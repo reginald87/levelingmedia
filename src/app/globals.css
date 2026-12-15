@@ -33,7 +33,8 @@
 .intro-tagline{margin:0;text-align:center}
 .brand img,.footer-brand img{width:48px;height:48px;object-fit:contain;mix-blend-mode:normal!important}
 .hero-v2 .hero-emblem{mix-blend-mode:normal!important;object-fit:contain}
-.master-logo{mix-blend-mode:normal!important}
+.master-logo{mix-blend-mode:normal!important;background:transparent!important}
+.brand img,.footer-brand img,.page-hero-emblem img,.intro-mark,.intro-loader-logo,.hero-emblem{background:transparent!important;border:0!important;box-shadow:none!important}
 @media(max-width:650px){.intro{padding:5vh 18px 9vh}.intro-mark{width:min(82vw, 390px);max-height:43vh}.intro-name{font-size:19px;letter-spacing:.14em}.intro-tagline{font-size:7px;letter-spacing:.25em}.brand img{width:42px;height:42px}.footer-brand img{width:40px;height:40px}}
 
 .intro-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.2) brightness(.52) contrast(1.04);background:#050505;opacity:0;transform:scale(1.02);transition:opacity .9s ease,transform 1.6s ease}

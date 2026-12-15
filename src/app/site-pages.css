@@ -549,6 +549,9 @@ button.back-top {
   grid-template-columns: 1.35fr 0.65fr;
   gap: 7vw;
 }
+.project-body-grid.is-credits-only {
+  grid-template-columns: minmax(0, 760px);
+}
 .project-synopsis h2 {
   font: 500 clamp(38px, 5vw, 68px) / 1 Manrope, sans-serif;
   letter-spacing: -0.05em;

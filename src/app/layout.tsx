@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
     settings?.metaDescription ??
     "LEVELING MEDIA is an independent film and television studio bringing scripts to life through distinctive cinematic storytelling.";
   const icon =
-    settings?.logoUrl ?? "/assets/leveling-media-master-logo-cropped.png";
+    settings?.logoUrl ?? "/assets/leveling-media-master-logo-transparent.png";
 
   return {
     metadataBase: new URL(siteUrl),

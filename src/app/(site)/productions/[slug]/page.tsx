@@ -13,14 +13,23 @@ export const dynamic = "force-dynamic";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
+const PRIVATE_SLATE_SLUGS = new Set(["trance", "dome", "fallax"]);
+
+function isPrivateSlateProject(slug: string) {
+  return PRIVATE_SLATE_SLUGS.has(slug);
+}
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const project = await getProjectBySlug(slug);
-  if (!project) return { title: "Production not found — LEVELING MEDIA" };
+  if (!project) return { title: "Production not found - LEVELING MEDIA" };
   const image = project.posterImageUrl || project.heroImageUrl || undefined;
-  const description = project.logline || project.detail || project.tagline || undefined;
+  const privateSlate = isPrivateSlateProject(project.slug);
+  const description = privateSlate
+    ? project.tagline || project.detail || undefined
+    : project.logline || project.detail || project.tagline || undefined;
   return {
-    title: `${project.title} — LEVELING MEDIA`,
+    title: `${project.title} - LEVELING MEDIA`,
     description,
     openGraph: { title: project.title, description, images: image ? [{ url: image }] : undefined, type: "website" },
     twitter: { card: "summary_large_image", title: project.title, description, images: image ? [image] : undefined },
@@ -68,13 +77,23 @@ export default async function ProjectDetailPage({ params }: PageProps) {
     ? ` project-${project.theme}`
     : "";
 
+  const privateSlate = isPrivateSlateProject(project.slug);
+  const display = {
+    releaseWindow: privateSlate ? "To Be Announced" : project.releaseWindow,
+    director: privateSlate ? "To Be Announced" : project.director,
+    writer: privateSlate ? "To Be Announced" : project.writer,
+    producers: privateSlate ? "To Be Announced" : project.producers,
+    logline: privateSlate ? "" : project.logline,
+    synopsis: privateSlate ? "" : project.synopsis,
+  };
+
   const credits = [
     { label: "Status", value: project.status },
-    { label: "Release", value: project.releaseWindow },
+    { label: "Release", value: display.releaseWindow },
     { label: "Format", value: project.type },
-    { label: "Director", value: project.director },
-    { label: "Writer", value: project.writer },
-    { label: "Producers", value: project.producers },
+    { label: "Director", value: display.director },
+    { label: "Writer", value: display.writer },
+    { label: "Producers", value: display.producers },
     { label: "Cast", value: project.castList },
     { label: "Key crew", value: project.keyCrew },
   ].filter((credit) => credit.value);
@@ -87,7 +106,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "Movie", name: project.title, description: project.logline || project.synopsis || undefined, image, genre: project.type || undefined, productionCompany: { "@type": "Organization", name: "LEVELING MEDIA" } }) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "Movie", name: project.title, description: display.logline || display.synopsis || project.detail || undefined, image, genre: project.type || undefined, productionCompany: { "@type": "Organization", name: "LEVELING MEDIA" } }) }} />
       <article
         className={`project-detail${themeClass}`}
         style={accent}
@@ -143,31 +162,33 @@ export default async function ProjectDetailPage({ params }: PageProps) {
       </article>
 
       <section className="project-body section-pad" id="story">
-        <div className="project-body-grid">
-          <div className="project-synopsis">
-            <div className="section-kicker">
-              <span>LOG LINE</span>
-              <span className="gold-dot" />
+        <div className={`project-body-grid${display.logline || display.synopsis ? "" : " is-credits-only"}`}>
+          {display.logline || display.synopsis ? (
+            <div className="project-synopsis">
+              <div className="section-kicker">
+                <span>LOG LINE</span>
+                <span className="gold-dot" />
+              </div>
+              <h2 data-reveal>{project.title}</h2>
+              {display.logline ? (
+                <p className="project-logline" data-reveal>
+                  {display.logline}
+                </p>
+              ) : null}
+              {display.synopsis
+                ? display.synopsis
+                    .split(/\n{2,}/)
+                    .map((paragraph, index) => (
+                        <p key={index} data-reveal>
+                          {paragraph}
+                        </p>
+                      ))
+                : null}
+              {!privateSlate && project.detail ? (
+                <p className="project-status-note">{project.detail}</p>
+              ) : null}
             </div>
-            <h2 data-reveal>{project.title}</h2>
-            {project.logline ? (
-              <p className="project-logline" data-reveal>
-                {project.logline}
-              </p>
-            ) : null}
-            {project.synopsis
-              ? project.synopsis
-                  .split(/\n{2,}/)
-                  .map((paragraph, index) => (
-                    <p key={index} data-reveal>
-                      {paragraph}
-                    </p>
-                  ))
-              : null}
-            {project.detail ? (
-              <p className="project-status-note">{project.detail}</p>
-            ) : null}
-          </div>
+          ) : null}
 
           <aside className="project-credits" data-reveal>
             <figure className="project-poster">
@@ -279,10 +300,9 @@ export default async function ProjectDetailPage({ params }: PageProps) {
           <div className="project-video-coming" data-reveal>
             <span>{"\u25c8"}</span>
             <div>
-              <strong>Official trailer coming soon.</strong>
+              <strong>Official video is on its way.</strong>
               <p>
-                Video for {project.title} will appear here when it is released
-                by the studio.
+                Official trailers, film teasers, production announcements and exclusive behind-the-scenes content from LEVELING MEDIA will appear here.
               </p>
             </div>
             <Link className="under-link" href="/news">

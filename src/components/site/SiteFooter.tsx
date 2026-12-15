@@ -23,7 +23,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
         <div className="footer-brand-block">
           <Link className="footer-brand" href="/">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={settings.logoUrl} alt="" />
+            <img className="master-logo" src={settings.logoUrl} alt="" />
             <span>
               {settings.siteName} <b>{settings.siteNameAccent}</b>
             </span>

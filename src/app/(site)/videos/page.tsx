@@ -121,9 +121,7 @@ export default async function VideosPage() {
                 TRAILERS \u00b7 TEASERS \u00b7 BEHIND THE SCENES
               </p>
               <p className="video-coming-copy">
-                The studio will publish official trailers, production
-                announcements and behind-the-scenes films here as they are
-                released. No unofficial footage will be shown.
+                Official trailers, film teasers, production announcements and exclusive behind-the-scenes content from LEVELING MEDIA will appear here.
               </p>
               <Link className="button button-gold" href="/news">
                 Read studio news <span>{"\u2197"}</span>
