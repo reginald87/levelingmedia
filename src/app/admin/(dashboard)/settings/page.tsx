@@ -170,6 +170,12 @@ export default async function SettingsPage({
                 defaultValue={settings?.footerRights ?? ""}
               />
             </Field>
+            <Field label="Footer note" hint="Small line shown at the bottom of the footer.">
+              <input
+                name="footerNote"
+                defaultValue={(settings as any)?.footerNote ?? "Independent film & television studio."}
+              />
+            </Field>
             <Field label="Back-to-top label">
               <input
                 name="backToTopLabel"
@@ -188,3 +194,5 @@ export default async function SettingsPage({
     </>
   );
 }
+
+

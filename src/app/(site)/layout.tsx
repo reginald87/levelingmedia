@@ -75,7 +75,8 @@ export default async function SiteLayout({
         </div>
       </div>
 
-      <SiteFooter settings={settings} />
+      <SiteFooter settings={settings} navLinks={navLinks} />
     </>
   );
 }
+

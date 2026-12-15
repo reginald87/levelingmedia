@@ -170,6 +170,13 @@ export const SECTION_META = [
     description:
       "The opening statement on the contact page. The enquiry form is built in.",
   },
+  {
+    key: "contact.body",
+    page: "contact",
+    label: "Contact intro",
+    description:
+      "Text beside the contact form. Heading accepts HTML (<br>, <em>). Body is plain text. Note stores trust lines (one per line: Title. Detail).",
+  },
 
   /* --------------------------------- NEWS -------------------------------- */
   {
@@ -204,6 +211,27 @@ export const SECTION_META = [
     description:
       "Who the studio works with and what a partnership can look like. Body accepts HTML.",
   },
+  {
+    key: "partnerships.form",
+    page: "partnerships",
+    label: "Partnership form intro",
+    description:
+      "Text beside the partnership form. Heading accepts HTML (<br>, <em>). Body is plain text.",
+  },
+  {
+    key: "news.list",
+    page: "news",
+    label: "News listing intro",
+    description:
+      "Intro copy above the news list. Heading accepts HTML (<br>, <em>). Body is plain text.",
+  },
+  {
+    key: "videos.list",
+    page: "videos",
+    label: "Videos page copy",
+    description:
+      "Copy for the videos page/listing and coming-soon panel. Heading/body accept HTML where used; CTA label is the button text.",
+  },
 ] as const;
 
 export type SectionKey = (typeof SECTION_META)[number]["key"];
@@ -213,3 +241,4 @@ export const SECTION_KEYS: SectionKey[] = SECTION_META.map((s) => s.key);
 export function sectionsForPage(page: SectionPageId) {
   return SECTION_META.filter((meta) => meta.page === page);
 }
+

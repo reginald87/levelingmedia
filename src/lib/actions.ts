@@ -228,7 +228,7 @@ export async function saveSettings(formData: FormData) {
     redirect(`/admin/settings?error=${encodeURIComponent(message)}`);
   }
 
-  const data = {
+  const data: any = {
     siteName: text(formData, "siteName"),
     siteNameAccent: text(formData, "siteNameAccent"),
     tagline: text(formData, "tagline"),
@@ -245,6 +245,7 @@ export async function saveSettings(formData: FormData) {
     ),
     footerTagline: text(formData, "footerTagline"),
     footerRights: text(formData, "footerRights"),
+    footerNote: text(formData, "footerNote"),
     backToTopLabel: text(formData, "backToTopLabel"),
     notificationEmail: text(formData, "notificationEmail"),
   };
@@ -327,7 +328,7 @@ export async function saveSection(formData: FormData) {
   const key = text(formData, "key");
   if (!SECTION_KEYS.includes(key as SectionKey)) redirect("/admin/sections");
 
-  const data = {
+  const data: any = {
     kicker: text(formData, "kicker"),
     eyebrow: text(formData, "eyebrow"),
     heading: text(formData, "heading"),
@@ -372,7 +373,7 @@ export async function saveNavigation(formData: FormData) {
 
     if (!id && !label) continue;
 
-    const data = {
+    const data: any = {
       label: label || "Untitled link",
       href: safeUrl(href),
       isCta: checked(formData, `isCta_${i}`),
@@ -442,7 +443,7 @@ export async function saveProjects(formData: FormData) {
     const galleryUploads = await saveUploadedFiles(formData, `galleryFiles_${i}`, "projects");
     const gallery = [galleryText, ...galleryUploads.map((url) => `${url} | `)].filter(Boolean).join("\n");
 
-    const data = {
+    const data: any = {
       slug,
       code: text(formData, `code_${i}`),
       title: title || "Untitled project",
@@ -518,7 +519,7 @@ export async function saveArticles(formData: FormData) {
 
     const coverUpload = await saveUploadedFile(formData.get(`coverImageFile_${i}`), "news");
 
-    const data = {
+    const data: any = {
       slug,
       title: title || "Untitled announcement",
       excerpt: String(formData.get(`excerpt_${i}`) ?? "").trim(),
@@ -578,7 +579,7 @@ export async function saveVideos(formData: FormData) {
     const videoUpload = await saveUploadedFile(formData.get(`videoFile_${i}`), "videos");
     const thumbnailUpload = await saveUploadedFile(formData.get(`thumbnailFile_${i}`), "videos");
 
-    const data = {
+    const data: any = {
       slug,
       title: title || "Untitled video",
       kind,
@@ -628,7 +629,7 @@ export async function savePrinciples(formData: FormData) {
     const title = text(formData, `title_${i}`);
     if (!id && !title) continue;
 
-    const data = {
+    const data: any = {
       number: text(formData, `number_${i}`),
       title: title || "Untitled principle",
       body: String(formData.get(`body_${i}`) ?? "").trim(),
@@ -675,7 +676,7 @@ export async function saveFounders(formData: FormData) {
 
     const imageUpload = await saveUploadedFile(formData.get(`imageFile_${i}`), "founders");
 
-    const data = {
+    const data: any = {
       slug,
       indexLabel: text(formData, `indexLabel_${i}`),
       name: name || "Untitled founder",
@@ -722,7 +723,7 @@ export async function saveContactDetails(formData: FormData) {
     const label = text(formData, `label_${i}`);
     if (!id && !label) continue;
 
-    const data = {
+    const data: any = {
       label: label || "Untitled",
       value: text(formData, `value_${i}`),
       href: safeUrl(text(formData, `href_${i}`)),
@@ -884,6 +885,8 @@ export async function deleteSubmission(formData: FormData) {
   revalidatePath("/admin/inbox");
   redirect("/admin/inbox");
 }
+
+
 
 
 

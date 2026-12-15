@@ -43,6 +43,7 @@ model SiteSettings {
   introAutoDismissMs Int      @default(13000)
   footerTagline      String   @db.VarChar(255)
   footerRights       String   @db.VarChar(255)
+  footerNote         String   @default("Independent film & television studio.") @db.VarChar(255)
   backToTopLabel     String   @db.VarChar(64)
   notificationEmail  String   @default("") @db.VarChar(191)
   updatedAt          DateTime @updatedAt
@@ -196,3 +197,4 @@ model AuditLog {
 
   @@index([createdAt])
 }
+

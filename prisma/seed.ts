@@ -210,6 +210,54 @@ const SECTION_DEFAULTS = [
     ctaHref: "",
     order: 14,
   },
+  {
+    key: "contact.body",
+    kicker: "",
+    eyebrow: "START A CONVERSATION",
+    heading: "Tell us about<br><em>your story.</em>",
+    body: "Share a little about your project, your role and what you would like to build with LEVELING MEDIA. Every enquiry is reviewed by the studio.",
+    note: "Business & partnerships. Production companies, financiers, distributors and creative partners.\nPress & media. Interview requests, festival/market enquiries and official announcements.\nResponse. We read every message and respond when there is a clear fit.",
+    extra: "",
+    ctaLabel: "",
+    ctaHref: "",
+    order: 14,
+  },
+  {
+    key: "partnerships.form",
+    kicker: "",
+    eyebrow: "PARTNER WITH THE STUDIO",
+    heading: "Build the next<br><em>story with us.</em>",
+    body: "Tell us about your company, your role in the industry and the kind of partnership you have in mind. This form is routed to the studio's production partnerships team.",
+    note: "",
+    extra: "",
+    ctaLabel: "",
+    ctaHref: "",
+    order: 21,
+  },
+  {
+    key: "news.list",
+    kicker: "THE STUDIO JOURNAL",
+    eyebrow: "ALL ANNOUNCEMENTS",
+    heading: "News from<br><em>the studio.</em>",
+    body: "Production updates, casting announcements, partnerships and stories from behind the scenes, published by LEVELING MEDIA.",
+    note: "FEATURED ANNOUNCEMENT",
+    extra: "Official studio announcements will appear here as the slate moves forward.",
+    ctaLabel: "Read announcement",
+    ctaHref: "",
+    order: 15,
+  },
+  {
+    key: "videos.list",
+    kicker: "OFFICIAL VIDEO",
+    eyebrow: "FROM THE STUDIO",
+    heading: "Official video<br><em>is on its way.</em>",
+    body: "Official trailers, film teasers, production announcements and exclusive behind-the-scenes content from LEVELING MEDIA will appear here.",
+    note: "TRAILERS · TEASERS · BEHIND THE SCENES\nPATIENCE IS PART OF THE CRAFT.",
+    extra: "IN PREPARATION",
+    ctaLabel: "Read studio news",
+    ctaHref: "/news",
+    order: 16,
+  },
 
   /* ------------------------------- HOME NEWS ----------------------------- */
   {
@@ -548,3 +596,6 @@ main()
   .finally(async () => {
     await prisma.$disconnect();
   });
+
+
+
