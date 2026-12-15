@@ -250,12 +250,16 @@ export async function saveSettings(formData: FormData) {
     notificationEmail: text(formData, "notificationEmail"),
   };
 
-  await prisma.siteSettings.upsert({
-    where: { id: "singleton" },
-    create: { id: "singleton", ...data },
-    update: data,
-  });
-
+  try {
+    await prisma.siteSettings.upsert({
+      where: { id: "singleton" },
+      create: { id: "singleton", ...data },
+      update: data,
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Could not save settings.";
+    redirect(`/admin/settings?error=${encodeURIComponent(message.slice(0, 180))}`);
+  }
   await audit(session, "update", "settings", "Updated site settings");
   revalidatePath("/");
   revalidatePath("/admin/settings");
@@ -885,6 +889,8 @@ export async function deleteSubmission(formData: FormData) {
   revalidatePath("/admin/inbox");
   redirect("/admin/inbox");
 }
+
+
 
 
 
