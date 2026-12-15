@@ -1,15 +1,15 @@
 import { prisma } from "@/lib/prisma";
 import { saveSettings } from "@/lib/actions";
-import { Field, PageHeader, SavedBanner } from "@/components/admin/ui";
+import { ErrorBanner, Field, PageHeader, SavedBanner } from "@/components/admin/ui";
 
 export const dynamic = "force-dynamic";
 
 export default async function SettingsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ saved?: string }>;
+  searchParams: Promise<{ saved?: string; error?: string }>;
 }) {
-  const [{ saved }, settings] = await Promise.all([
+  const [{ saved, error }, settings] = await Promise.all([
     searchParams,
     prisma.siteSettings.findUnique({ where: { id: "singleton" } }),
   ]);
@@ -21,6 +21,7 @@ export default async function SettingsPage({
         description="Brand identity, SEO metadata, the opening ident and the footer."
       />
       <SavedBanner show={Boolean(saved)} />
+      <ErrorBanner message={error} />
 
       <form action={saveSettings} encType="multipart/form-data">
         <div className="cms-card">

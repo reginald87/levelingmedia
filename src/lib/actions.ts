@@ -194,8 +194,15 @@ export async function changePassword(formData: FormData) {
 
 export async function saveSettings(formData: FormData) {
   await requireAdmin();
-  const logoUpload = await saveUploadedFile(formData.get("logoFile"), "branding");
-  const introUpload = await saveUploadedFile(formData.get("introVideoFile"), "videos");
+  let logoUpload: string | null = null;
+  let introUpload: string | null = null;
+  try {
+    logoUpload = await saveUploadedFile(formData.get("logoFile"), "branding");
+    introUpload = await saveUploadedFile(formData.get("introVideoFile"), "videos");
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Upload failed.";
+    redirect(`/admin/settings?error=${encodeURIComponent(message)}`);
+  }
 
   const data = {
     siteName: text(formData, "siteName"),

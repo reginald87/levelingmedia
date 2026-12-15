@@ -29,6 +29,11 @@ export function SavedBanner({ show }: { show: boolean }) {
   );
 }
 
+export function ErrorBanner({ message }: { message?: string }) {
+  if (!message) return null;
+  return <div className="cms-banner cms-banner-error">{message}</div>;
+}
+
 export function Field({
   label,
   hint,
