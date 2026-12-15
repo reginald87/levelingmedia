@@ -140,7 +140,7 @@ export function Intro({
           autoPlay
           muted
           playsInline
-          preload="auto"
+          preload="metadata"
           aria-hidden="true"
           tabIndex={-1}
           onLoadedData={markReady}
@@ -193,3 +193,4 @@ export function Intro({
     </div>
   );
 }
+
